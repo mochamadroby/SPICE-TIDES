@@ -1,0 +1,35 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+[x-cloak] { display: none !important; }
+html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; }
+body { font-size: 1.0625rem; }
+
+@layer components {
+    .btn { @apply relative inline-flex items-center justify-center overflow-hidden rounded-md px-6 py-3 font-display text-sm font-bold transition duration-150 hover:-translate-y-0.5 active:translate-y-0.5 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass; }
+    .btn::after { content: ''; position: absolute; inset: 0; transform: translateX(-120%); background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / .45) 50%, transparent 65%); transition: transform .6s; }
+    .btn:hover::after { transform: translateX(120%); }
+    .btn-gold { @apply bg-brass text-ocean; }
+    .btn-ghost { @apply border border-sand/70 text-sand hover:border-brass; }
+    .lift { @apply overflow-hidden rounded-xl border border-brass bg-ocean-700 p-5 transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_8px_28px_rgb(201_161_58/.35)]; }
+    .field { @apply w-full rounded-lg border border-sand-600/40 bg-ocean-700 px-3 py-2 text-sand focus:border-brass focus:outline-none; }
+    .shimmer { @apply rounded-md bg-ocean-700; background-image: linear-gradient(100deg, transparent 30%, rgb(230 200 117 / .3) 50%, transparent 70%); background-size: 200% 100%; animation: shimmer 1.3s linear infinite; }
+    .band { @apply px-5 py-20 text-center; }
+    .light { @apply bg-sand text-ocean-700; }
+    .dark-band { @apply bg-ocean-700 text-sand; }
+    .eyebrow { @apply font-display text-xs font-bold uppercase tracking-[.3em]; }
+    .title { @apply mx-auto mt-3 max-w-3xl font-display text-3xl font-bold sm:text-4xl; font-variant: small-caps; }
+    .lead { @apply mx-auto mt-4 max-w-xl leading-relaxed; }
+}
+
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+@layer components {
+    .paper { @apply bg-sand text-ocean; background-image: radial-gradient(ellipse at center, transparent 55%, rgb(139 100 40 / .18)); box-shadow: 0 24px 60px rgb(0 0 0 / .45); }
+}

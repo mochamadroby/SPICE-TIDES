@@ -65,8 +65,8 @@ Alpine.data('voyage', () => ({
 }));
 
 Alpine.data('calculator', () => ({
-    counts: { Pala: 3, Cengkeh: 1, Lada: 1, 'Kayu Manis': 0, Mutiara: 0 },
-    points: 24,
+    counts: { Pala: 0, Cengkeh: 0, Lada: 0, 'Kayu Manis': 0, Mutiara: 0 },
+    points: 0,
     get bonus() {
         const values = Object.values(this.counts).map((v) => Math.max(0, Number(v) || 0));
         const same = values.reduce((sum, v) => sum + Math.floor(v / 3) * 3, 0);

@@ -1,79 +1,80 @@
 <x-layouts.app title="Coba Main | SPICE TIDES">
-<div class="dark-band px-5 py-12"><div class="mx-auto max-w-5xl">
-    <p class="eyebrow text-center text-brass">Coba Main</p>
-    <h1 class="title text-center">Berlayar melawan 3 bot</h1>
-    <p class="mt-3 text-center">Lempar dadu, lalu pilih Layar untuk lanjut atau Jangkar untuk turun dan ambil rempah. Pertama mencapai 8 poin menang.</p>
-
-    <div class="mt-8" x-data="voyage" :aria-busy="busy">
-        <div x-show="busy" class="shimmer h-96" aria-label="Menyiapkan kapal"></div>
-        <p x-show="failed" x-cloak role="alert">Data pulau gagal dimuat. Muat ulang halaman.</p>
-        <div x-show="!busy && !failed" x-cloak class="grid gap-5 lg:grid-cols-[1fr_16rem]">
-            <div class="rounded-2xl border-2 border-brass bg-sand p-5 text-ocean-700">
-                <ol class="grid grid-cols-4 gap-2 text-center text-sm sm:grid-cols-8">
-                    <template x-for="(island, i) in islands" :key="island.id">
-                        <li><span class="mx-auto flex h-10 w-10 items-center justify-center rounded-full border-2 border-ocean-700 font-display font-bold" :class="i === at && 'bg-ocean-700 text-sand'" x-text="i + 1"></span><span class="block" x-text="island.name"></span><span class="text-xs" x-text="island.level + ' dadu'"></span></li>
-                    </template>
-                </ol>
-                <div class="mt-4 min-h-[11rem] rounded-xl bg-ocean-700 p-4 text-sand" aria-live="polite">
-                    <p class="font-display font-bold" x-text="'Kapal di ' + (islands[at]?.name ?? '')"></p>
-                    <div class="mt-6 flex flex-wrap gap-2"><template x-for="(v, i) in dice" :key="i"><span class="rounded-lg bg-sand px-3 py-2 text-ocean-700" x-text="v + ' · ' + label(v)"></span></template></div>
-                    <p class="mt-6 text-sm" x-text="over ? log[0] : (rolled ? 'Pilih Layar atau Jangkar.' : 'Belum ada dadu dilempar.')"></p>
-                </div>
-                <div class="mt-4 grid gap-3 sm:grid-cols-3">
-                    <button type="button" class="btn btn-gold disabled:opacity-40" :disabled="rolled || over" @click="roll()">Lempar Dadu</button>
-                    <button type="button" class="btn bg-ocean-700 text-sand disabled:opacity-40" :disabled="!rolled" @click="decide(true)">Layar · Lanjut</button>
-                    <button type="button" class="btn bg-terra text-sand disabled:opacity-40" :disabled="!rolled" @click="decide(false)">Jangkar · Turun</button>
-                </div>
-            </div>
-            <div class="space-y-4">
-                <div class="rounded-xl bg-ocean p-4">
-                    <h2 class="font-display text-brass">Skor (target 8)</h2>
-                    <template x-for="p in players" :key="p.name">
-                        <div class="mt-2"><p class="flex justify-between"><span x-text="p.name"></span><b x-text="p.score"></b></p><div class="h-1.5 rounded bg-sand/20"><div class="h-full rounded bg-brass transition-all" :style="{ width: Math.min(100, p.score / 8 * 100) + '%' }"></div></div></div>
-                    </template>
-                </div>
-                <div class="rounded-xl bg-ocean p-4">
-                    <h2 class="font-display text-brass">Catatan pelayaran</h2>
-                    <template x-for="(line, i) in log" :key="i"><p class="mt-2 text-sm" x-text="line"></p></template>
-                    <button type="button" class="btn btn-ghost mt-3 w-full" @click="reset()">Main Lagi</button>
-                </div>
-                <div x-show="over" class="rounded-xl border border-brass p-4">
-                    @auth
-                        <form method="POST" action="{{ route('scores.store') }}" class="space-y-2">
-                            @csrf
-                            <input type="hidden" name="points" :value="players[0]?.score">
-                            <label class="block text-sm">Peranmu<select class="field" name="role_card_id">@foreach ($roles as $role)<option value="{{ $role->id }}">{{ $role->name }}</option>@endforeach</select></label>
-                            <button class="btn btn-gold w-full">Simpan skor</button>
-                        </form>
-                    @else
-                        <a class="underline" href="{{ route('login') }}">Masuk dulu</a> supaya skor berikutnya bisa disimpan.
-                    @endauth
-                </div>
-            </div>
+<div class="px-4 py-8" style="background: linear-gradient(rgb(12 30 42 / .86), rgb(12 30 42 / .94)), url('{{ asset('img/map.jpg') }}') center / cover" x-data="{ tab: 'main' }"><div class="mx-auto w-full max-w-6xl">
+    <div class="flex flex-wrap items-end justify-between gap-4 border-b border-sand/20">
+        <h1 class="pb-3 font-display text-3xl font-bold">Coba Main</h1>
+        <div class="flex gap-6 text-lg">
+            @foreach (['main' => 'Berlayar', 'hitung' => 'Hitung skor', 'kuis' => 'Kuis peran'] as $key => $label)
+                <button type="button" class="border-b-4 pb-3" :class="tab === '{{ $key }}' ? 'border-brass text-brass' : 'border-transparent'" :aria-pressed="tab === '{{ $key }}'" @click="tab = '{{ $key }}'">{{ $label }}</button>
+            @endforeach
         </div>
     </div>
 
-    <div class="mt-8 grid gap-5 md:grid-cols-[5fr_4fr]">
-        <div class="rounded-2xl bg-sand p-5 text-ocean-700" x-data="calculator">
-            <h2 class="font-display text-xl font-bold">Kalkulator Skor</h2>
-            <p class="text-sm">Masukkan jumlah kartu rempah tiap jenis dan total poin di kartunya. Bonus dihitung otomatis.</p>
-            <div class="mt-3 grid grid-cols-3 gap-2 text-sm sm:grid-cols-5">
-                <template x-for="name in Object.keys(counts)" :key="name"><label><span x-text="name"></span><input type="number" min="0" class="w-full rounded border-2 border-ocean-700 p-2" x-model="counts[name]"></label></template>
+    <div x-show="tab === 'main'" class="mt-6" x-data="voyage" :aria-busy="busy">
+        <div x-show="busy" class="shimmer h-[28rem]" aria-label="Menyiapkan kapal"></div>
+        <p x-show="failed" x-cloak role="alert">Data pulau gagal dimuat. Muat ulang halaman.</p>
+        <div x-show="!busy && !failed" x-cloak class="grid gap-6 lg:grid-cols-[1fr_18rem]">
+            <div>
+                <div class="overflow-x-auto rounded-t-2xl">
+                    <div class="relative h-72 min-w-[40rem] bg-cover bg-center" style="background-image: linear-gradient(rgb(21 44 58 / .35), rgb(21 44 58 / .55)), url('{{ asset('img/map.jpg') }}')">
+                        <svg class="absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="6,62 18.5,38 31,62 43.5,38 56,62 68.5,38 81,62 94,38" fill="none" stroke="#F4EEE1" stroke-width="2" stroke-dasharray="7 7" vector-effect="non-scaling-stroke"/></svg>
+                        <template x-for="(island, i) in islands" :key="island.id">
+                            <div class="absolute w-24 -translate-x-1/2 text-center" :style="{ left: (6 + i * 12.57) + '%', top: (i % 2 ? 31 : 55) + '%' }">
+                                <span class="mx-auto flex h-10 w-10 items-center justify-center rounded-full border-2 border-sand font-display font-bold transition" :class="i === at ? 'scale-125 bg-brass text-ocean' : 'bg-ocean'" x-text="i === at ? '⛵' : island.level"></span>
+                                <span class="mt-2 inline-block rounded bg-ocean/90 px-2 text-sm" x-text="island.name"></span>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+                <div class="paper rounded-b-2xl p-5" aria-live="polite">
+                    <p class="text-xl" x-text="over ? log[0] : (rolled ? 'Rintangan sudah terlihat. Bertahan atau turun?' : 'Lempar dadu untuk berlayar ke pulau berikutnya.')"></p>
+                    <div class="mt-4 flex min-h-[5rem] flex-wrap gap-3">
+                        <template x-for="(v, i) in dice" :key="i"><div class="flex h-20 w-24 flex-col items-center justify-center rounded-xl border-b-4 border-sand-600 bg-white"><b class="font-display text-2xl" x-text="v"></b><span class="text-sm" x-text="label(v)"></span></div></template>
+                    </div>
+                    <button type="button" x-show="!rolled && !over" class="btn btn-gold mt-4 w-full !py-4 !text-lg" @click="roll()">Lempar Dadu</button>
+                    <div x-show="rolled" class="mt-4 grid grid-cols-2 gap-3">
+                        <button type="button" class="btn bg-ocean !py-4 text-sand" @click="decide(true)">Layar · lanjut</button>
+                        <button type="button" class="btn border-2 border-terra !py-4 text-terra" @click="decide(false)">Jangkar · turun</button>
+                    </div>
+                    <div x-show="over" class="mt-4 flex flex-wrap items-end gap-3">
+                        @auth
+                            <form method="POST" action="{{ route('scores.store') }}" class="flex flex-wrap items-end gap-3">
+                                @csrf
+                                <input type="hidden" name="points" :value="players[0]?.score">
+                                <label>Peranmu<select class="block rounded border-2 border-ocean bg-white p-2" name="role_card_id">@foreach ($roles as $role)<option value="{{ $role->id }}">{{ $role->name }}</option>@endforeach</select></label>
+                                <button class="btn btn-gold">Simpan skor</button>
+                            </form>
+                        @else
+                            <a class="underline" href="{{ route('login') }}">Masuk untuk menyimpan skor</a>
+                        @endauth
+                        <button type="button" class="btn border-2 border-ocean" @click="reset()">Main lagi</button>
+                    </div>
+                </div>
             </div>
-            <label class="mt-3 block text-sm">Poin kartu<input type="number" min="0" class="w-full rounded border-2 border-ocean-700 p-2" x-model="points"></label>
-            <div class="mt-3 grid grid-cols-2 gap-2"><p class="rounded bg-white p-3">Bonus<b class="block text-2xl" x-text="'+' + bonus"></b></p><p class="rounded bg-ocean-700 p-3 text-sand">Total<b class="block text-2xl" x-text="total"></b></p></div>
-        </div>
-        <div class="flex gap-4 rounded-2xl bg-terra p-5" x-data="quiz">
-            <img src="{{ asset('img/roles/mata-mata.jpg') }}" alt="" class="hidden h-44 w-28 rounded-lg border-2 border-brass object-cover sm:block">
-            <div class="flex-1" aria-live="polite">
-                <h2 class="font-display text-xl font-bold">Kuis: Peran apa kamu?</h2>
-                <div x-show="step === -1"><p class="my-3">Jawab 5 pertanyaan dan temukan saudagar mana yang paling mirip denganmu.</p><x-btn @click="step = 0">Mulai Kuis</x-btn></div>
-                <template x-if="step >= 0 && step < questions.length">
-                    <div><p class="my-2" x-text="(step + 1) + '. ' + questions[step][0]"></p><template x-for="[text, role] in questions[step][1]" :key="step + text"><button type="button" class="btn btn-ghost mb-2 w-full" @click="pick(role)" x-text="text"></button></template></div>
+            <aside>
+                <h2 class="font-display text-xl text-brass">Skor, target 8</h2>
+                <template x-for="p in players" :key="p.name">
+                    <div class="border-b border-sand/20 py-3"><p class="flex items-baseline justify-between text-lg"><span x-text="p.name"></span><b class="font-display text-3xl" x-text="p.score"></b></p><div class="mt-1 h-1 bg-sand/20"><div class="h-full bg-brass transition-all" :style="{ width: Math.min(100, p.score * 12.5) + '%' }"></div></div></div>
                 </template>
-                <div x-show="step === questions.length" x-cloak><p class="my-3 text-2xl" x-text="'Kamu adalah ' + result + '!'"></p><a class="underline" :href="'/peran/' + (result ?? '').toLowerCase().replaceAll(' ', '-')">Lihat peran</a><button type="button" class="btn btn-ghost ml-3" @click="step = -1; answers = []">Ulangi</button></div>
-            </div>
+                <h2 class="mt-6 font-display text-xl text-brass">Catatan</h2>
+                <template x-for="(line, i) in log" :key="i"><p class="mt-2" :class="i && 'opacity-60'" x-text="line"></p></template>
+            </aside>
         </div>
+    </div>
+
+    <div x-show="tab === 'hitung'" x-cloak class="paper mx-auto mt-8 max-w-2xl rounded-2xl p-8" x-data="calculator">
+        <p class="text-lg">Isi jumlah kartu rempahmu. Bonus koleksi dihitung otomatis.</p>
+        <template x-for="name in Object.keys(counts)" :key="name"><label class="flex items-center justify-between border-b border-ocean/20 py-2 text-lg"><span x-text="name"></span><input type="number" min="0" class="w-24 rounded border-2 border-ocean bg-white p-2 text-right" x-model="counts[name]"></label></template>
+        <label class="flex items-center justify-between border-b-2 border-ocean py-2 text-lg">Total poin di kartu<input type="number" min="0" class="w-24 rounded border-2 border-ocean bg-white p-2 text-right" x-model="points"></label>
+        <p class="mt-3 flex justify-between text-lg">Bonus<b x-text="'+' + bonus"></b></p>
+        <p class="flex items-baseline justify-between font-display text-2xl">Total<b class="text-5xl text-terra" x-text="total"></b></p>
+    </div>
+
+    <div x-show="tab === 'kuis'" x-cloak class="paper mx-auto mt-8 max-w-2xl rounded-2xl p-8 text-center" x-data="quiz" aria-live="polite">
+        <div x-show="step === -1"><h2 class="font-display text-3xl font-bold">Peran apa kamu?</h2><p class="my-4 text-lg">Lima pertanyaan, satu saudagar yang paling mirip denganmu.</p><x-btn @click="step = 0">Mulai kuis</x-btn></div>
+        <template x-if="step >= 0 && step < questions.length">
+            <div><p class="text-sm" x-text="'Pertanyaan ' + (step + 1) + ' dari ' + questions.length"></p><p class="my-4 text-2xl" x-text="questions[step][0]"></p><template x-for="[text, role] in questions[step][1]" :key="step + text"><button type="button" class="mb-3 block w-full rounded-lg border-2 border-ocean p-3 text-lg transition hover:bg-ocean hover:text-sand" @click="pick(role)" x-text="text"></button></template></div>
+        </template>
+        <div x-show="step === questions.length"><p class="my-4 font-display text-3xl" x-text="'Kamu ' + result + '!'"></p><a class="underline" :href="'/peran/' + (result ?? '').toLowerCase().replaceAll(' ', '-')">Lihat peranmu</a><button type="button" class="ml-4 underline" @click="step = -1; answers = []">Ulangi</button></div>
     </div>
 </div></div>
 </x-layouts.app>

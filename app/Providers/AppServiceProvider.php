@@ -17,5 +17,7 @@ class AppServiceProvider extends ServiceProvider
         Route::model('role_card', Models\RoleCard::class);
         Route::model('game_session', Models\GameSession::class);
         Route::model('ar_marker_log', Models\ArMarkerLog::class);
+        Route::model('pre_order', Models\PreOrder::class);
+        Route::model('score', Models\Score::class);
     }
 }

@@ -62,4 +62,64 @@ class ApiTest extends TestCase
     {
         $this->withoutVite()->get('/')->assertOk()->assertSee('SPICE');
     }
+
+    public function test_guest_can_send_pre_order_but_not_set_status(): void
+    {
+        $this->postJson('/api/v1/pre-orders', ['name' => 'Raka', 'email' => 'raka@example.com', 'quantity' => 2])
+            ->assertCreated()->assertJsonPath('data.status', 'baru');
+
+        $this->postJson('/api/v1/pre-orders', ['name' => 'Raka', 'email' => 'raka@example.com', 'quantity' => 1, 'status' => 'selesai'])
+            ->assertStatus(422)->assertJsonStructure(['errors' => ['status']]);
+
+        $this->postJson('/api/v1/pre-orders', [])->assertStatus(422)->assertJsonStructure(['errors' => ['name', 'email', 'quantity']]);
+    }
+
+    public function test_only_admin_can_read_and_update_pre_orders(): void
+    {
+        $id = $this->postJson('/api/v1/pre-orders', ['name' => 'Dinda', 'email' => 'dinda@example.com', 'quantity' => 1])->json('data.id');
+
+        $this->getJson('/api/v1/pre-orders')->assertUnauthorized();
+        Sanctum::actingAs(User::factory()->create()->refresh());
+        $this->getJson('/api/v1/pre-orders')->assertForbidden();
+
+        $admin = User::factory()->create();
+        $admin->forceFill(['role' => UserRole::Admin])->save();
+        Sanctum::actingAs($admin);
+
+        $this->getJson('/api/v1/pre-orders')->assertOk()->assertJsonPath('meta.total', 1);
+        $this->patchJson("/api/v1/pre-orders/$id", ['status' => 'diproses'])->assertOk()->assertJsonPath('data.status', 'diproses');
+        $this->patchJson("/api/v1/pre-orders/$id", ['status' => 'hilang'])->assertStatus(422);
+        $this->deleteJson("/api/v1/pre-orders/$id")->assertOk();
+        $this->getJson("/api/v1/pre-orders/$id")->assertNotFound();
+    }
+
+    public function test_player_score_is_saved_for_token_owner_and_shown_on_leaderboard(): void
+    {
+        $this->postJson('/api/v1/scores', ['points' => 20])->assertUnauthorized();
+
+        $player = User::factory()->create(['name' => 'Fajar'])->refresh();
+        $other = User::factory()->create();
+        Sanctum::actingAs($player);
+
+        $this->postJson('/api/v1/scores', ['points' => 42, 'user_id' => $other->id])
+            ->assertCreated()->assertJsonPath('data.user_id', $player->id)->assertJsonPath('data.player', 'Fajar');
+        $this->postJson('/api/v1/scores', ['points' => 99])->assertStatus(422);
+        $this->getJson('/api/v1/scores')->assertForbidden();
+
+        $this->getJson('/api/v1/leaderboard')->assertOk()->assertJsonPath('data.0.points', 42);
+    }
+
+    public function test_obstacles_are_public_and_admin_can_edit(): void
+    {
+        $this->getJson('/api/v1/obstacles')->assertOk()->assertJsonPath('data.0.name', 'Badai');
+        $this->putJson('/api/v1/obstacles/1', ['face' => 1, 'name' => 'Badai', 'counter' => 'Tes'])->assertUnauthorized();
+
+        $admin = User::factory()->create();
+        $admin->forceFill(['role' => UserRole::Admin])->save();
+        Sanctum::actingAs($admin);
+
+        $this->putJson('/api/v1/obstacles/1', ['face' => 1, 'name' => 'Badai Besar', 'counter' => 'Layar Cadangan'])
+            ->assertOk()->assertJsonPath('data.name', 'Badai Besar');
+        $this->putJson('/api/v1/obstacles/1', ['face' => 2, 'name' => 'X', 'counter' => 'Y'])->assertStatus(422);
+    }
 }

@@ -1,8 +1,7 @@
 <x-layouts.app :title="$role->name.' | SPICE TIDES'">
 @php
-    $art = fn ($r) => $r->image_path ? asset('storage/'.$r->image_path) : asset('img/roles/'.str($r->name)->slug().'.jpg');
-    $full = 'img/full/'.str($role->name)->slug().'.jpg';
-    $big = ! $role->image_path && file_exists(public_path($full)) ? asset($full) : $art($role);
+    $art = fn ($r) => $r->image_path ? asset('storage/'.$r->image_path) : asset('img/kartu/'.str($r->name)->slug().'.jpg');
+    $big = $art($role);
 @endphp
 <div class="light px-5 py-6"><div class="mx-auto max-w-5xl">
     <p class="text-sm"><a class="text-terra underline" href="{{ route('home') }}">Beranda</a> / <a class="text-terra underline" href="{{ route('home') }}#peran">Daftar Peran</a> / {{ $role->name }}</p>
@@ -33,7 +32,7 @@
     <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
         @foreach ($others as $other)
             <a href="{{ route('role', str($other->name)->slug()) }}" class="overflow-hidden rounded-lg border border-brass bg-white text-center transition hover:-translate-y-1.5 hover:shadow-xl">
-                <img src="{{ $art($other) }}" alt="" loading="lazy" class="h-32 w-full object-cover object-top">
+                <img src="{{ $art($other) }}" alt="" loading="lazy" class="aspect-[5/7] w-full object-cover">
                 <span class="block border-t border-brass p-2 font-display text-xs font-bold">{{ $other->name }}</span>
             </a>
         @endforeach

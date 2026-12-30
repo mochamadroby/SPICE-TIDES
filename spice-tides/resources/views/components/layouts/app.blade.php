@@ -16,7 +16,7 @@
             </a>
             <button type="button" class="btn btn-ghost lg:hidden" @click="open = !open" :aria-expanded="open">Menu</button>
             <div class="hidden w-full flex-col gap-3 py-2 text-base lg:flex lg:w-auto lg:flex-row lg:items-center lg:gap-6 lg:py-0" :class="open && '!flex'">
-                @foreach ([['Beranda', route('home'), 'home'], ['Peran', route('home').'#peran', 'role'], ['Kartu', route('home').'#kartu', ''], ['Peta', route('home').'#peta', ''], ['Coba Main', route('play'), 'play'], ['Peringkat', route('leaderboard'), 'leaderboard'], ['Galeri', route('gallery'), 'gallery']] as [$label, $url, $name])
+                @foreach ([['Beranda', route('home'), 'home'], ['Peran', route('home').'#peran', 'role'], ['Kartu', route('cards'), 'cards'], ['Peta', route('home').'#peta', ''], ['Coba Main', route('play'), 'play'], ['Peringkat', route('leaderboard'), 'leaderboard'], ['Galeri', route('gallery'), 'gallery']] as [$label, $url, $name])
                     <a href="{{ $url }}" @click="open = false" class="border-b-2 py-1 hover:text-brass {{ request()->routeIs($name) ? 'border-brass text-brass' : 'border-transparent' }}">{{ $label }}</a>
                 @endforeach
             </div>
@@ -35,7 +35,7 @@
     <footer class="border-t-2 border-brass bg-ocean px-5 py-8">
         <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 text-sm">
             <span class="flex items-center gap-2 font-display font-bold tracking-widest text-brass"><img src="{{ asset('img/logo.png') }}" alt="" class="h-10">SPICE TIDES</span>
-            <span>Tugas Besar Multimedia · Telkom University · 2026</span>
+            <span>Telkom University · 2026</span>
             <span class="flex gap-4 text-brass underline">
                 <a href="{{ route('home') }}#tentang">Tentang</a><a href="{{ route('home') }}#peran">Peran</a><a href="{{ route('preorder') }}">Kontak</a>
                 <a href="{{ auth()->check() ? url('/admin/role-cards') : route('login') }}">Admin</a>

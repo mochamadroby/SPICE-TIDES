@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\CrudController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\CardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\RoleController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\PreOrderController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
+Route::get('kartu', CardController::class)->name('cards');
 Route::get('peran/{slug}', RoleController::class)->name('role');
 Route::get('coba-main', [ScoreController::class, 'play'])->name('play');
 Route::post('skor', [ScoreController::class, 'store'])->middleware(['auth', 'throttle:10,1'])->name('scores.store');

@@ -34,12 +34,19 @@
         <p class="eyebrow text-brass">Cara Main</p>
         <h2 class="title">Lima fase setiap perpindahan pulau</h2>
         <p class="lead">Nakhoda berganti tiap pulau. Kumpulkan rempah, raih bonus koleksi, dan jadilah yang pertama mencapai 50 poin.</p>
-        <ol class="mx-auto mt-10 grid max-w-5xl gap-3 text-left sm:grid-cols-2 lg:grid-cols-5">
-            @foreach ([['Lempar Dadu', 'Nakhoda melempar dadu rintangan sesuai pulau tujuan.'], ['Bantu atau Sabotase', 'Dalam 10 detik, saudagar boleh menyodorkan kartu ke nakhoda.'], ['Layar atau Jangkar', 'Semua memilih diam-diam, lalu dibuka bersamaan.'], ['Turun ke Pelabuhan', 'Yang memilih Jangkar mengambil 1 kartu rempah pulau itu.'], ['Nakhoda Bertindak', 'Lawan semua rintangan, atau kapal karam bersama muatannya.']] as [$t, $d])
-                <li class="rounded-xl border-t-4 border-brass bg-sand p-4 text-ocean-700 transition hover:-translate-y-1.5">
-                    <span class="flex h-9 w-9 items-center justify-center rounded-full bg-ocean-700 font-display text-brass">{{ $loop->iteration }}</span>
-                    <h3 class="mt-3 font-display font-bold" style="font-variant: small-caps">{{ $t }}</h3>
-                    <p class="mt-2 text-base">{{ $d }}</p>
+        <ol class="mx-auto mt-10 max-w-3xl space-y-4 text-left">
+            @foreach ([
+                ['Lempar Dadu', 'Nakhoda', 'Nakhoda melempar dadu sebanyak angka di pulau tujuan, lalu membacakan rintangannya.', ['Makassar 1 dadu, Ternate dan Tidore 2, Ambon dan Banda Neira 3, Raja Ampat dan Pulau Emas 4.', 'Sisi Pusaran dilempar ulang. Sisi Kosong tidak perlu dilawan.'], 'Contoh: hasil Badai, Badai, Karang berarti nakhoda butuh 1 Layar Cadangan dan 1 Kemudi Teguh.'],
+                ['Bantu atau Sabotase', 'Saudagar, 10 detik', 'Setiap saudagar boleh memilih satu tindakan, atau diam saja.', ['Bantu: serahkan 1 kartu perlengkapan secara tertutup ke nakhoda.', 'Sabotase: mainkan Ombak Kiriman untuk menambah 1 dadu.', 'Mengintip: mainkan Teropong untuk melihat 3 kartu nakhoda.'], 'Kartu tertutup, jadi nakhoda bisa berbohong soal apa yang ia punya.'],
+                ['Layar atau Jangkar', 'Semua saudagar', 'Pilih satu kartu keputusan secara tertutup, lalu buka bersamaan pada hitungan 3, 2, 1.', ['Layar: tetap di kapal demi rempah yang lebih mahal.', 'Jangkar: turun sekarang dan amankan rempah.'], 'Nakhoda tidak ikut memilih.'],
+                ['Turun ke Pelabuhan', 'Yang memilih Jangkar', 'Ambil 1 kartu rempah teratas dari pulau tempat kapal berlabuh, lalu keluar dari pelayaran ini.', ['Rempahmu aman walaupun kapal nanti karam.', 'Kamu ikut lagi di pelayaran berikutnya.'], 'Semakin awal turun, semakin kecil nilainya.'],
+                ['Nakhoda Bertindak', 'Nakhoda', 'Nakhoda membuka 1 kartu perlengkapan untuk setiap jenis rintangan.', ['Berhasil: kapal maju dan tugas nakhoda pindah ke saudagar berikutnya.', 'Gagal atau sengaja menolak: kapal karam, semua yang masih di kapal pulang tanpa rempah.', 'Kompas Emas bisa menggantikan kartu apa pun.'], 'Setelah pelayaran berakhir, tiap pemain mengambil 2 kartu dek (maksimal 8 di tangan).'],
+            ] as [$title, $who, $text, $points, $example])
+                <li class="rounded-xl bg-sand p-5 text-ocean-700">
+                    <div class="flex flex-wrap items-center gap-3"><span class="flex h-10 w-10 items-center justify-center rounded-full bg-ocean-700 font-display text-brass">{{ $loop->iteration }}</span><h3 class="font-display text-xl font-bold">{{ $title }}</h3><span class="ml-auto text-terra">{{ $who }}</span></div>
+                    <p class="mt-3 text-lg">{{ $text }}</p>
+                    <ul class="mt-2 list-disc pl-5">@foreach ($points as $point)<li>{{ $point }}</li>@endforeach</ul>
+                    <p class="mt-3 border-t border-ocean-700/20 pt-2 italic">{{ $example }}</p>
                 </li>
             @endforeach
         </ol>
@@ -53,7 +60,7 @@
         <div class="mx-auto mt-10 grid max-w-5xl gap-4 text-left sm:grid-cols-2 lg:grid-cols-4">
             @foreach ($roles as $role)
                 <article class="relative overflow-hidden rounded-xl border border-brass bg-white/70 transition hover:-translate-y-1.5 hover:shadow-xl">
-                    <img src="{{ $role->image_path ? asset('storage/'.$role->image_path) : asset('img/roles/'.str($role->name)->slug().'.jpg') }}" alt="{{ $role->name }}" loading="lazy" class="h-56 w-full bg-white object-cover object-top">
+                    <img src="{{ $role->image_path ? asset('storage/'.$role->image_path) : asset('img/kartu/'.str($role->name)->slug().'.jpg') }}" alt="{{ $role->name }}" loading="lazy" class="aspect-[5/7] w-full object-cover">
                     <div class="border-t border-brass p-4">
                         <h3 class="font-display font-bold" style="font-variant: small-caps"><a class="after:absolute after:inset-0" href="{{ route('role', str($role->name)->slug()) }}">{{ $role->name }}</a></h3>
                         <p class="mt-1 text-xs uppercase text-terra">{{ $role->timing }}</p>
@@ -71,14 +78,14 @@
         <div class="mx-auto mt-10 grid max-w-5xl grid-cols-2 gap-3 text-left lg:grid-cols-5">
             @foreach ($gear as $card)
                 <article class="rounded-xl border-2 border-brass bg-sand p-2 text-ocean-700 transition hover:-translate-y-1.5">
-                    <img src="{{ $card->image_path ? asset('storage/'.$card->image_path) : asset('img/cards/'.str($card->name)->slug().'.jpg') }}" alt="{{ $card->name }}" loading="lazy" class="aspect-[4/3] w-full rounded object-cover">
+                    <img src="{{ $card->image_path ? asset('storage/'.$card->image_path) : asset('img/kartu/'.str($card->name)->slug().'.jpg') }}" alt="{{ $card->name }}" loading="lazy" class="aspect-[5/7] w-full rounded object-cover">
                     <h3 class="mt-2 flex justify-between gap-1 font-display text-sm font-bold" style="font-variant: small-caps">{{ $card->name }} <span class="text-terra">×{{ $card->quantity }}</span></h3>
                     <p class="text-sm">{{ $card->effect }}</p>
                 </article>
             @endforeach
         </div>
         <div class="mt-8 flex flex-wrap items-center justify-center gap-2 text-sm">
-            <span class="eyebrow mr-2 text-brass">Kartu Spesial</span>
+            <a href="{{ route('cards') }}" class="mr-3 underline">Lihat semua kartu dan penjelasannya →</a><span class="eyebrow mr-2 text-brass">Kartu Spesial</span>
             @foreach ($specials as $card)<span class="rounded-full border border-sand/40 px-4 py-1.5" title="{{ $card->effect }}">{{ $card->name }}</span>@endforeach
         </div>
     </section>

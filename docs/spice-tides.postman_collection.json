@@ -23,6 +23,14 @@
   {
    "key": "id",
    "value": ""
+  },
+  {
+   "key": "preorder_id",
+   "value": ""
+  },
+  {
+   "key": "score_id",
+   "value": ""
   }
  ],
  "item": [
@@ -298,6 +306,288 @@
      "script": {
       "exec": [
        "pm.test('status 404', () => pm.response.to.have.status(404));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "10 Daftar rintangan dadu",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base}}/obstacles"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200', () => pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "11 Kirim pre-order (tanpa login)",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base}}/pre-orders",
+    "body": {
+     "mode": "raw",
+     "raw": "{\"name\": \"Tes Postman\", \"email\": \"tes@example.com\", \"phone\": \"08123456789\", \"quantity\": 2, \"note\": \"Pesan dari Postman\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 201', () => pm.response.to.have.status(201));",
+       "pm.collectionVariables.set('preorder_id', pm.response.json().data.id);"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "12 Pre-order kosong (validasi)",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base}}/pre-orders",
+    "body": {
+     "mode": "raw",
+     "raw": "{}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 422', () => pm.response.to.have.status(422));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "13 Daftar pre-order (admin)",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     }
+    ],
+    "url": "{{base}}/pre-orders"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200', () => pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "14 Ubah status pre-order (admin)",
+   "request": {
+    "method": "PATCH",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     }
+    ],
+    "url": "{{base}}/pre-orders/{{preorder_id}}",
+    "body": {
+     "mode": "raw",
+     "raw": "{\"status\": \"diproses\"}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200', () => pm.response.to.have.status(200));",
+       "pm.test('status diproses', () => pm.expect(pm.response.json().data.status).to.eql('diproses'));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "15 Simpan skor (pemain login)",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     }
+    ],
+    "url": "{{base}}/scores",
+    "body": {
+     "mode": "raw",
+     "raw": "{\"points\": 42}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 201', () => pm.response.to.have.status(201));",
+       "pm.collectionVariables.set('score_id', pm.response.json().data.id);"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "16 Papan peringkat",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base}}/leaderboard"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200', () => pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "17 Hapus skor (admin)",
+   "request": {
+    "method": "DELETE",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     }
+    ],
+    "url": "{{base}}/scores/{{score_id}}"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200', () => pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "18 Hapus pre-order (admin)",
+   "request": {
+    "method": "DELETE",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     },
+     {
+      "key": "Authorization",
+      "value": "Bearer {{token}}"
+     }
+    ],
+    "url": "{{base}}/pre-orders/{{preorder_id}}"
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200', () => pm.response.to.have.status(200));"
       ]
      }
     }

@@ -2,11 +2,11 @@
     // [nama, inisial, peran utama, peran tambahan]
     $crew = [
         ['Rizal Carwani', 'RC', 'Project Lead', ['Backend & API Developer', 'UI/UX Designer']],
-        ['Roby', 'R', 'Frontend Web Developer', ['3D Modeler']],
-        ['Ghani', 'G', 'AR Developer', ['Unity Developer']],
-        ['Sopit', 'S', 'Mobile Developer', ['Mobile UI Designer']],
-        ['Syadza', 'S', 'Illustrator & Game Artist', ['Documentation & Reporting']],
-        ['Salwa', 'S', 'Illustrator & Game Artist', ['Documentation & Reporting']],
+        ['Mochamad Roby Aliansyah', 'R', 'Frontend Web Developer', ['3D Modeler']],
+        ['Ghani Hibatul Wafi', 'G', 'AR Developer', ['Unity Developer']],
+        ['Sofiyah Nazifa Mayhendrison', 'S', 'Mobile Developer', ['Mobile UI Designer']],
+        ['Syadza Maulila Najwa', 'S', 'Illustrator & Game Artist', ['Documentation & Reporting']],
+        ['Salwa Putri Amilia', 'S', 'Illustrator & Game Artist', ['Documentation & Reporting']],
     ];
 @endphp
 <section id="awak" class="band dark-band">

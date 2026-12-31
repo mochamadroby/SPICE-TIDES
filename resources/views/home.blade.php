@@ -133,4 +133,5 @@
             <img src="{{ asset('img/box.jpg') }}" alt="Kotak Spice Tides" loading="lazy" data-parallax="-0.12" class="w-full rounded-xl shadow-2xl">
         </div>
     </section>
+    <x-team />
 </x-layouts.app>
